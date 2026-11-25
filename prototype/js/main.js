@@ -19,8 +19,6 @@
       this.scenario = i;
       L.startScenario(sim, i);
       ui.onScenario(i);
-      const v = L.SCENARIOS[i].view;
-      if (v) this.setView(v, instant);
       this.running = true; ui.syncPlay();
     },
     setView(v, instant) {
@@ -41,6 +39,7 @@
     fit();
   }
 
+  app.setView('chase', true);
   app.startScenario(0, true);
 
   let last = performance.now(), acc = 0, frame = 0;

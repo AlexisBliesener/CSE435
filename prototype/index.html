@@ -197,7 +197,7 @@
           <select id="ctlMarks"><option value="clear">Clear</option><option value="faded">Faded</option><option value="obscured">Obscured</option><option value="complex">Overly complicated</option><option value="none">None</option></select></div>
         <div class="fld"><div class="row1"><label for="ctlWidth">Lane width</label><output id="oWidth"></output></div><input type="range" id="ctlWidth" min="2.4" max="4.8" step="0.1"></div>
         <div class="fld"><div class="row1"><label for="ctlCurv">Road curvature ahead</label><output id="oCurv"></output></div><input type="range" id="ctlCurv" min="-0.008" max="0.008" step="0.0005"></div>
-        <p class="note">Curvature changes start about 70 m ahead of the car. LMS needs lanes between 2.8 and 4.3 m wide.</p>
+        <p class="note">Curvature changes start about 70 m ahead of the car. LMS needs lanes between 3 and 4 m wide.</p>
       </div>
 
       <div class="pane" id="paneDrv" role="tabpanel" aria-labelledby="tabDrv" hidden>
@@ -245,7 +245,7 @@
           <button class="btn tg" id="tgLdw" aria-pressed="false"><span>LDWS module fault</span><span>off</span></button>
           <button class="btn tg" id="tgMis" aria-pressed="false"><span>Camera and vehicle state disagree</span><span>off</span></button>
         </div>
-        <h3 class="subh">Security checks (SRS 17)</h3>
+        <h3 class="subh">Security checks (SRS 16)</h3>
         <div class="toggles">
           <button class="btn" id="injForged">Send forged steering message</button>
           <button class="btn" id="injStale">Send stale camera frame</button>

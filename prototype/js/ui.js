@@ -178,7 +178,7 @@
         const arrows = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
         const held = { w: 'up', s: 'down', a: 'left', d: 'right' };
         if (k === 't' && !e.repeat) { this.toggleDriver(); e.preventDefault(); return; }
-        const driving = held[k] || (arrows[k] && !onRange) || 'qezxlf'.indexOf(k) >= 0 && k.length === 1;
+        const driving = held[k] || (arrows[k] && !onRange) || 'qezxf'.indexOf(k) >= 0 && k.length === 1 || (k === 'l' && this.app.scenario !== 6);
         if (driving && S.driverMode !== 'self') {
           if (!e.repeat) this.prompt('Automatic driver', 'The automatic driver is driving. Press T or Take control to drive yourself.', 3, 'auto');
           e.preventDefault(); return;
@@ -443,7 +443,8 @@
         const N = S.lanes(), cur = S.laneOf(S.ego.d);
         const auto = S.driverMode !== 'self';
         $('btnLaneL').disabled = auto || cur <= 0; $('btnLaneR').disabled = auto || cur >= N - 1;
-        ['btnLms', 'ctlSpeed', 'ctlSteer'].forEach(id => { $(id).disabled = auto; });
+        ['ctlSpeed', 'ctlSteer'].forEach(id => { $(id).disabled = auto; });
+        $('btnLms').disabled = auto && this.app.scenario !== 6;   // LMS button also works in free drive
         ['segSig', 'segAttn', 'segDrift'].forEach(id => [...$(id).children].forEach(b => { b.disabled = auto; }));
         $('drvLock').hidden = !auto;
         $('btnCutIn').disabled = e.traffic === 'none' || N < 2;

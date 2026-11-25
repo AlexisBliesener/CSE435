@@ -16,7 +16,6 @@
       key: 's1', tab: '1 Ideal road', title: 'Scenario 1: ideal conditions',
       summary: 'Straight road, clear markings, clear day and steady speed. The driver tries to enable LMS too slowly, enables it at 65 mph, then gets distracted. Watch the warning, the LKS correction and the repeated infraction notice.',
       init: s => s.reset({ env: { road: 'hwy2', traffic: 'none', weather: 'clear', curv: 0 }, lane: 1, speed: 25, y: 0.4 }),
-      view: 'fpv',
       steps: [
         { dt: 1, text: 'Driver presses LMS at 25 mph. The dashboard shows the required speed range.', drive: en, you: 'Press L while still at 25 mph. The dashboard shows the required speed range.' },
         { dt: 3, text: 'Driver accelerates to 65 mph.', drive: s => { s.ego.target = 65; }, you: 'Hold W to speed up to about 65 mph.' },
@@ -33,7 +32,6 @@
       key: 's2', tab: '2 Curves', title: 'Scenario 2: changing road curvature',
       summary: 'A sequence of curves stresses the system. LCS adds the measured curvature to its steering, but it has a steering limit. On a tight curve at speed it asks the driver to take control. Very tight curves push the markings out of the camera view.',
       init: s => s.reset({ env: { road: 'hwy2', traffic: 'none', weather: 'clear', curv: 0 }, lane: 1, speed: 65, y: 0.2, active: true }),
-      view: 'chase',
       steps: [
         { dt: 3, text: 'Straight road at 65 mph. LCS holds the lane center.' },
         { dt: 1, text: 'Gentle right curve, 800 m radius.', env: s => s.setEnv({ curv: 1 / 800 }) },
@@ -54,7 +52,6 @@
       key: 's3', tab: '3 Failures', title: 'Scenario 3: failures and confusing lane information',
       summary: 'Lane information becomes confusing or absent and subsystems fail. Each condition disables LMS with a visual and audio alert. An LDWS fault takes lane keeping down with it. Security checks reject bad inputs.',
       init: s => s.reset({ env: { road: 'hwy2', traffic: 'none', weather: 'clear', curv: 0 }, lane: 1, speed: 65, y: 0.2, active: true }),
-      view: 'overhead',
       steps: [
         { dt: 3, text: 'Dirt builds up on the camera lens.', env: s => s.tween('dirt', 70, 8) },
         { cond: s => s.ctrl.mode === 'FAULT', max: 14, text: 'Image quality falls below 60. LMS disables with a visual and audio alert.' },
@@ -92,7 +89,6 @@
       key: 's4', tab: '4 Handoff', title: 'Scenario 4: control passes between driver and LMS',
       summary: 'A lane change with the turn signal pauses and resumes LMS. When the driver overrides by steering, LMS reactivates on its own a few seconds after they let go (3 s by default, set in the Driver tab), in whichever lane the car is in. Finally the driver turns LMS off.',
       init: s => s.reset({ env: { road: 'hwy3', traffic: 'light', weather: 'clear', curv: 0 }, lane: 1, speed: 60, y: 0.4, active: true }),
-      view: 'chase',
       steps: [
         { dt: 4, text: 'Driver signals right. The turn signal pauses LMS and the driver steers into the right lane.', drive: s => s.changeLane(1), you: 'Press E to signal right, steer into the right lane with D, then press E to cancel the signal. (X does the whole lane change for you.)' },
         { cond: s => !s.driver.maneuver && s.signal === 0 && s.ctrl.mode === 'ACTIVE' && s.laneOf(s.ego.d) === 2, max: 15, text: 'Signal off. LMS reactivates and centers the car in the new lane.' },
@@ -112,7 +108,6 @@
       key: 's5', tab: '5 Traffic', title: 'Scenario 5: multiple lanes and traffic',
       summary: 'Heavy traffic on a 4-lane highway. LMS only follows lane markings and does not react to other vehicles. Vehicles close by can hide markings. Next to the road edge, LKS steers without waiting for the driver.',
       init: s => s.reset({ env: { road: 'hwy4', traffic: 'heavy', weather: 'clear', curv: 0 }, lane: 1, speed: 62, y: 0.2, active: true }),
-      view: 'overhead',
       steps: [
         { dt: 4, text: 'Heavy traffic. LMS tracks the lane markings only; it does not detect the vehicles around it.' },
         { dt: 1, text: 'A car in the next lane cuts in ahead. LMS keeps centering and does not react; vehicles are left for a future version.', env: s => s.traffic.cutIn() },
@@ -130,7 +125,6 @@
       key: 's6', tab: '6 Weather', title: 'Scenario 6: weather and light',
       summary: 'Rain, darkness, wind, fog and snow lower the camera image quality. When quality drops below 60, or snow covers the markings, LMS disables and alerts the driver.',
       init: s => s.reset({ env: { road: 'hwy2', traffic: 'light', weather: 'clear', intensity: 0, curv: 0 }, lane: 1, speed: 60, y: 0.2, active: true }),
-      view: 'fpv',
       steps: [
         { dt: 3, text: 'Clear day. Image quality is near 97.' },
         { dt: 1, text: 'Rain starts.', env: s => { s.setEnv({ weather: 'rain', intensity: 0 }); s.tween('intensity', 0.45, 3); } },
@@ -153,8 +147,7 @@
     {
       key: 'free', tab: 'Free drive', title: 'Free drive',
       summary: 'No script. The automatic driver holds the lane at 60 mph while you change the road, traffic and weather. Choose Self drive to take the wheel yourself.',
-      init: s => s.reset({ env: { road: 'hwy3', traffic: 'light', weather: 'clear', curv: 0 }, lane: 1, speed: 60 }),
-      view: 'chase',
+      init: s => s.reset({ env: { road: 'hwy3', traffic: 'light', weather: 'clear', curv: 0 }, lane: 1, speed: 60, active: true }),
       steps: []
     }
   ];

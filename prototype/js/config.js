@@ -16,7 +16,7 @@
     ldwX: 1.0,                    // SRS 14.2: notify after x seconds out of lane
     lksDelay: 0.6,                // SRS 15.1: driver response window before LKS steers
     captureMs: 100,               // SRS 6: image capture period
-    speedCheckMs: 1000,           // SRS Fig 14: speed bounds checked once per second
+    speedCheckMs: 0,              // check the speed bounds on every image capture
     noticeS: 5,                   // SRS Fig 19: notifications shown for 5 seconds
     predT: 1.5,                   // path prediction horizon, seconds
     wLcs: 0.5, wLks: 0.8,         // controller bandwidths
@@ -27,7 +27,7 @@
     limitHold: 0.6,               // seconds at the limit before "take control"
     resumeDelay: 3,               // seconds without significant steering torque before LMS reactivates after an override
     kAbsMax: 0.012,               // SRS 17.5: valid steering command range (curvature, 1/m)
-    laneWMin: 2.8, laneWMax: 4.3, // SRS 3.1: road too narrow or too wide
+    laneWMin: 3.0, laneWMax: 4.0, // SRS 3.1 and 3.2: wider than 4 m or narrower than 3 m
     disagreeM: 0.5,               // SRS 17.4: camera vs vehicle state disagreement threshold
     driftK: 0.00024,              // drift of a distracted driver
     degPerK: 2407                 // steering wheel degrees per unit curvature (2.8 m wheelbase, 15:1)
@@ -35,43 +35,39 @@
 
   // Requirement trace, numbered as in SRS section 3 (F4 = sequence diagram, Figure 4)
   L.REQS = [
-    ['1', 'LMS is made of LDWS, LKS and LCS'],
-    ['2', 'Active only between 35 and 85 mph'],
+    ['1', 'Driver can enable and disable LMS'],
+    ['1.1', 'Audio alert on every enable'],
+    ['2', 'Active only between 35 and 85 mph (exclusive)'],
     ['2.1', 'Out of range activation shows the required speed'],
-    ['3.1', 'Disabled when the road is too wide or narrow'],
-    ['3.2', 'Disabled when lane markings are obscured'],
-    ['3.3', 'Disabled when lane markings are faded'],
-    ['3.4', 'Disabled when markings are overly complicated'],
-    ['3.5', 'Disabled when there are no lane markings'],
+    ['3.1', 'Disabled when the lane is wider than 4 m'],
+    ['3.2', 'Disabled when the lane is narrower than 3 m'],
+    ['3.3', 'Disabled when lane markings are obscured'],
+    ['3.4', 'Disabled when markings are undetectable by path prediction'],
+    ['3.5', 'Disabled when markings are overly complicated'],
+    ['3.6', 'Disabled when there are no lane markings'],
     ['4', 'Sensing failure gives a visual and audio alert'],
     ['4.3', 'Activation with a fault shows a diagnostic message'],
     ['5', 'Purposeful shutdown shows a visual alert'],
-    ['6', 'Periodic capture: markings, curvature, future and current position'],
+    ['6', 'Periodic capture: barriers, curvature, future and current position'],
     ['7', 'Decision log of position, speed, status, alerts, commands'],
-    ['8', 'Driver steering overrides LMS at any time'],
-    ['9', 'Turn signal deactivates LMS'],
-    ['10', 'Significant steering torque deactivates LMS'],
-    ['10.1', 'Reactivates on its own a set time after the driver stops overriding (new)'],
-    ['11', 'Turn signal off reactivates LMS'],
+    ['10', 'No steering command while the driver applies significant torque'],
     ['12', 'Image capture quality is graded'],
     ['12.1', 'Quality threshold needed to stay active'],
-    ['13', 'Driver can enable and disable LMS'],
-    ['13.1', 'Audio alert on every enable'],
-    ['13.2', 'LMS state shown on the dashboard'],
-    ['14.1', 'Departure warning: dashboard, beep, seat and wheel vibration'],
-    ['14.2', 'Out of lane notice after x seconds'],
-    ['14.3', 'Warning clears once back in the lane'],
-    ['14.4', 'Repeated infractions: distracted or tired warning'],
-    ['15.1', 'LKS steers back when the driver takes no action'],
-    ['15.2', 'LKS prevents drifting off the road'],
-    ['15.3', 'LKS inoperable when LDWS is inoperable'],
-    ['16.1', 'LCS continuously checks lane markings'],
-    ['16.2', 'LCS steers to keep the path centered'],
-    ['F4', 'Steering limit reached: warn driver to take control'],
-    ['17.3', 'Reject unauthenticated or stale messages'],
-    ['17.4', 'Cross-check camera position with vehicle state'],
-    ['17.5', 'Validate every steering command range'],
-    ['17.6', 'Log every rejected message']
+    ['12.2', 'LMS state shown on the dashboard'],
+    ['13.1', 'Departure warning: dashboard, beep, seat and wheel vibration'],
+    ['13.2', 'Out of lane notice'],
+    ['13.3', 'Warning clears once back in the lane'],
+    ['13.4', 'Repeated infractions: distracted or tired warning'],
+    ['13.5', 'No warning when signaling toward the departure side'],
+    ['14.1', 'LKS steers back when the driver takes no action'],
+    ['14.2', 'LKS inoperable when LDWS is inoperable'],
+    ['15.1', 'LCS continuously checks lane markings'],
+    ['15.2', 'LCS steers to keep the vehicle centered'],
+    ['16.1', 'Authenticate every message'],
+    ['16.2', 'Reject stale messages'],
+    ['16.3', 'Validate every steering command'],
+    ['16.4', 'Log every rejected message'],
+    ['F4', 'Steering limit reached: warn driver to take control']
   ];
 
   // Road environments. Lanes are counted in the driver's direction, left to right.

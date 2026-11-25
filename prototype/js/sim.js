@@ -171,11 +171,11 @@
       if (kind === 'forged') {
         this.ev('SEC', 'Rejected message claiming to be from the steering system: authentication tag did not match. Message logged');
         this.notify('Security: rejected an unauthenticated message', 'info', 4);
-        this.hit('17.3'); this.hit('17.6');
+        this.hit('16.1'); this.hit('16.4');
       } else if (kind === 'stale') {
         this.ev('SEC', 'Rejected camera frame stamped 850 ms ago, outside the 200 ms recency window. Message logged');
         this.notify('Security: rejected a stale camera frame', 'info', 4);
-        this.hit('17.3'); this.hit('17.6');
+        this.hit('16.2'); this.hit('16.4');
       } else if (kind === 'corrupt') {
         if (this.ctrl.mode === 'ACTIVE') this.ctrl.corruptNext = true;
         else this.ctrl.validate(0.05);

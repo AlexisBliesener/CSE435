@@ -53,16 +53,16 @@
     /* ---------- SRS 3, 4, 12.1, 17.4: conditions that stop accurate decisions ---------- */
     faults() {
       const S = this.sim, env = S.env, C = L.CFG, f = [];
-      if (env.laneW < C.laneWMin) f.push({ req: '3.1', text: 'Road too narrow (' + env.laneW.toFixed(1) + ' m lane)' });
+      if (env.laneW < C.laneWMin) f.push({ req: '3.2', text: 'Road too narrow (' + env.laneW.toFixed(1) + ' m lane)' });
       if (env.laneW > C.laneWMax) f.push({ req: '3.1', text: 'Road too wide (' + env.laneW.toFixed(1) + ' m lane)' });
       const m = {
         faded: ['3.3', 'Lane markings faded'],
-        obscured: ['3.2', 'Lane markings obscured'],
-        complex: ['3.4', 'More lane boundaries than expected (' + this.nb + '). Markings overly complicated'],
-        none: ['3.5', 'No lane markings detected']
+        obscured: ['3.3', 'Lane markings obscured'],
+        complex: ['3.5', 'More lane boundaries than expected (' + this.nb + '). Markings overly complicated'],
+        none: ['3.6', 'No lane markings detected']
       }[env.marks];
       if (m) f.push({ req: m[0], text: m[1] });
-      if (env.weather === 'snow' && env.intensity >= 0.6 && env.marks !== 'none') f.push({ req: '3.2', text: 'Lane markings covered by snow' });
+      if (env.weather === 'snow' && env.intensity >= 0.6 && env.marks !== 'none') f.push({ req: '3.3', text: 'Lane markings covered by snow' });
       if (env.camFail) f.push({ req: '4', text: 'Camera sensing failure' });
       if (env.vseFail) f.push({ req: '4', text: 'Vehicle state sensors lost' });
       if (env.mismatch) f.push({ req: '17.4', text: 'Camera lane position disagrees with vehicle state by ' + this.disagree.toFixed(1) + ' m' });
@@ -75,7 +75,7 @@
       f.forEach(x => {
         S.hit(x.req);
         if (x.req === '4' || x.req === '12.1' || x.req === '17.4') S.hit('4');
-        if (x.req === '12.1') S.hit('12');
+        if (x.req === '12.1') { S.hit('12'); S.hit('3.4'); }
       });
     }
 
@@ -88,7 +88,7 @@
       S.beep('fault'); this.tagFaults(f);
     }
 
-    setMode(m) { this.mode = m; this.sim.hit('13.2'); }
+    setMode(m) { this.mode = m; this.sim.hit('12.2'); }
 
     /* ---------- SRS 13: driver enable / disable ---------- */
     pressEnable() {
@@ -97,7 +97,7 @@
         this.setMode('OFF'); this.wasActive = false; this.zero();
         S.notify('LMS turned off', 'warn');
         S.ev('STATE', 'Driver turned LMS off. Visual alert shown');
-        S.beep('off'); S.hit('5'); S.hit('13');
+        S.beep('off'); S.hit('5'); S.hit('1');
         return false;
       }
       const msgs = [];
@@ -115,7 +115,7 @@
       this.setMode('ACTIVE');
       S.beep('chime'); S.notify('LMS enabled', 'ok');
       S.ev('STATE', 'LMS enabled by driver in lane ' + (this.homeLane + 1) + '. Audio chime played');
-      S.hit('1'); S.hit('13'); S.hit('13.1');
+      S.hit('1'); S.hit('1.1');
       return true;
     }
 
@@ -134,18 +134,18 @@
       const side = this.outSide < 0 ? 'left' : 'right';
       S.beep('warn');
       S.ev('ALERT', 'Lane departure to the ' + side + ' (' + this.boundaryOnSide(this.outSide) + ' boundary). Dashboard notice, beep, seat and wheel vibration');
-      S.hit('14.1');
+      S.hit('13.1');
       this.infr.push(S.t); this.infr = this.infr.filter(x => S.t - x < 90);
       if (this.infr.length >= 3 && S.t - this.lastFatigue > 45) {
         this.lastFatigue = S.t; this.fatigue++;
         S.notify('Repeated lane departures. Are you distracted or tired? Consider taking a break.', 'warn', 9);
         S.ev('ALERT', 'Repeated infractions: distracted or tired driving warning');
-        S.hit('14.4');
+        S.hit('13.4');
       }
     }
 
     onReturn() {
-      if (this.ldw) { this.ldw = false; this.sim.ev('STATE', 'Back in lane. Departure warning cleared'); this.sim.hit('14.3'); }
+      if (this.ldw) { this.ldw = false; this.sim.ev('STATE', 'Back in lane. Departure warning cleared'); this.sim.hit('13.3'); }
     }
 
     /* ---------- SRS 17.5: validate steering commands before sending ---------- */
@@ -155,7 +155,7 @@
         this.rejected++;
         S.ev('SEC', 'Steering command ' + (k * L.CFG.degPerK).toFixed(0) + ' deg rejected: outside the valid range of ' + (L.CFG.kAbsMax * L.CFG.degPerK).toFixed(0) + ' deg. Message logged');
         S.notify('Invalid steering command blocked', 'info', 4);
-        S.hit('17.5'); S.hit('17.6');
+        S.hit('16.3'); S.hit('16.4');
         return false;
       }
       this.validated++;
@@ -199,7 +199,7 @@
     /* ---------- LKS and LCS steering (SRS 15, 16) ---------- */
     control(v, dtc) {
       const S = this.sim, C = L.CFG, t = S.t, ym = this.ym, psim = this.psim, lim = this.laneLim();
-      S.hit('6'); S.hit('16.1'); S.hit('12');
+      S.hit('6'); S.hit('15.1'); S.hit('12');
       if (!this.out && Math.abs(ym) > lim) { this.out = true; this.outSide = Math.sign(ym) || 1; this.onDepart(); }
       else if (this.out && Math.abs(ym) < lim * 0.8) { this.out = false; this.onReturn(); }
 
@@ -208,13 +208,13 @@
           this.ldwNoted = true; this.ldw = false; this.lks = false;
           S.notify('LDWS fault. Lane keeping is unavailable too.', 'warn');
           S.ev('ALERT', 'LDWS inoperable, so LKS is inoperable. LCS continues');
-          S.hit('15.3');
+          S.hit('14.2');
         }
       } else this.ldwNoted = false;
 
       if (this.ldw) {
         if (t - this.lastWarn >= 1.2) { this.lastWarn = t; S.beep('warn'); }
-        if (!this.xDone && t - this.ldwStart >= C.ldwX) { this.xDone = true; S.ev('ALERT', 'Driver told the car has been out of the lane for ' + C.ldwX.toFixed(1) + ' s'); S.hit('14.2'); }
+        if (!this.xDone && t - this.ldwStart >= C.ldwX) { this.xDone = true; S.ev('ALERT', 'Driver told the car has been out of the lane for ' + C.ldwX.toFixed(1) + ' s'); S.hit('13.2'); }
       }
 
       const act = this.ldw && S.driver.steer * this.outSide <= -0.15;   // driver is correcting
@@ -222,12 +222,11 @@
       if (!S.env.ldwFail && this.ldw && !this.lks && !act && (edge || t - this.ldwStart >= C.lksDelay)) {
         this.lks = true; this.lksEdge = edge; this.lastCmdLog = -99;
         S.ev('STATE', edge ? 'Road edge ahead. LKS engaged at once to prevent leaving the road' : 'No driver action. LKS engaged, steering back to the lane center. LCS suspended');
-        S.hit('15.1'); if (edge) S.hit('15.2');
+        S.hit('14.1');
       }
       if (this.lks && (act || Math.abs(ym) < 0.4)) {
         this.lks = false;
         S.ev('STATE', act ? 'LKS released. Driver is correcting' : 'LKS finished. Car is back near the lane center, LCS resumes');
-        if (!act && this.lksEdge) S.hit('15.2');
       }
 
       // the camera now sees the car in a different lane
@@ -254,8 +253,8 @@
       this.kCmd = send;
       this.fbDeg = fb * C.degPerK;
       this.sub = this.lks ? 'keeping' : (this.ldw ? 'warning' : 'centering');
-      S.hit('16.2');
       const deg = send * C.degPerK, gap = this.lks ? 0.5 : 2;
+      if (!this.lks && Math.abs(deg) >= 0.2) S.hit('15.2');
       if (Math.abs(deg) >= 0.2 && t - this.lastCmdLog >= gap) {
         this.lastCmdLog = t;
         S.ev('STEER', 'Steering command ' + (deg > 0 ? '+' : '') + deg.toFixed(1) + ' deg sent by ' + (this.lks ? 'LKS' : 'LCS') + (this.limited ? ' (at limit)' : ''));
@@ -313,6 +312,7 @@
         else this.control(v, dtc);
       }
       else if (this.mode === 'SUSPENDED') {
+        if (Math.abs(this.yTrue) > this.laneLim() && Math.sign(this.yTrue) === S.signal) S.hit('13.5');
         if (S.signal === 0 && this.wasActive) {
           if (torque >= C.torqueSig) this.toOverride(torque, 'Turn signal off but driver is still steering with');
           else {
